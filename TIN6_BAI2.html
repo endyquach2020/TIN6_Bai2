@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài 2: Xử lí thông tin - Tin học 6</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #3b82f6;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 60px; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .header-title h1 { font-size: 1.6rem; font-weight: 700; }
+    .header-title p { font-size: 0.95rem; opacity: 0.9; }
+
+    /* Navigation */
+    nav {
+      background: white;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: none; border: 2px solid transparent;
+      padding: 8px 16px; font-size: 0.95rem; font-weight: 600;
+      color: var(--text-muted); border-radius: 8px; cursor: pointer;
+      transition: 0.2s;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: #eff6ff; color: var(--primary); border-color: var(--primary-light);
+    }
+
+    .container { max-width: 1000px; margin: 20px auto; padding: 0 16px; }
+    .section { display: none; animation: fadeIn 0.3s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Card */
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border: 1px solid #e2e8f0;
+    }
+    .card-title {
+      font-size: 1.25rem;
+      color: var(--primary);
+      margin-bottom: 14px;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+
+    .highlight-box {
+      background: #eff6ff; border-left: 4px solid var(--primary-light);
+      padding: 14px; border-radius: 0 8px 8px 0; margin: 12px 0;
+    }
+
+    /* Interactive diagram box */
+    .process-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .process-card:hover { transform: translateY(-3px); border-color: var(--primary-light); }
+    .process-card h3 { color: var(--primary); font-size: 1.05rem; margin-bottom: 6px; }
+    .process-card p { font-size: 0.9rem; color: #475569; }
+
+    /* Action Buttons */
+    .btn-action-container {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+    .btn-submit {
+      background: var(--success); color: white; border: none;
+      padding: 12px 28px; font-size: 1.1rem; font-weight: 700;
+      border-radius: 8px; cursor: pointer; transition: 0.2s;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    }
+    .btn-submit:hover { background: #059669; }
+    .btn-reset {
+      background: #64748b; color: white; border: none;
+      padding: 12px 24px; font-size: 1.1rem; font-weight: 600;
+      border-radius: 8px; cursor: pointer; transition: 0.2s;
+    }
+    .btn-reset:hover { background: #475569; }
+
+    /* Result Banner */
+    .result-banner {
+      display: none;
+      background: #f0fdf4;
+      border: 2px solid var(--success);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      animation: fadeIn 0.4s ease;
+    }
+    .result-score { font-size: 2.2rem; font-weight: 800; color: #166534; }
+    .result-text { font-size: 1.1rem; color: #15803d; margin-top: 6px; }
+
+    /* Quiz Styling */
+    .quiz-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      transition: all 0.2s;
+    }
+    .quiz-question { font-weight: 600; font-size: 1rem; color: #1e293b; margin-bottom: 12px; }
+    
+    .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 600px) { .quiz-opts { grid-template-columns: 1fr; } }
+
+    .quiz-btn {
+      text-align: left; padding: 10px 14px; background: #f8fafc;
+      border: 1.5px solid #cbd5e1; border-radius: 8px; cursor: pointer;
+      font-size: 0.92rem; color: #334155; transition: 0.15s;
+    }
+    .quiz-btn:hover:not(.disabled) { border-color: var(--primary-light); background: #eff6ff; }
+    .quiz-btn.selected { border-color: var(--primary); background: #dbeafe; font-weight: 600; }
+    
+    .quiz-btn.correct-ans { background: #dcfce7 !important; border-color: var(--success) !important; color: #166534 !important; font-weight: bold; }
+    .quiz-btn.wrong-ans { background: #fee2e2 !important; border-color: var(--danger) !important; color: #991b1b !important; }
+    
+    .tf-options { display: flex; gap: 12px; margin-top: 8px; }
+    .tf-btn {
+      flex: 1; padding: 10px; font-weight: bold; border-radius: 8px;
+      border: 1.5px solid #cbd5e1; background: #f8fafc; cursor: pointer; transition: 0.2s;
+    }
+    .tf-btn:hover:not(.disabled) { border-color: var(--primary-light); background: #eff6ff; }
+    .tf-btn.selected { border-color: var(--primary); background: #dbeafe; color: var(--primary); }
+    .tf-btn.correct-ans { background: #dcfce7 !important; border-color: var(--success) !important; color: #166534 !important; }
+    .tf-btn.wrong-ans { background: #fee2e2 !important; border-color: var(--danger) !important; color: #991b1b !important; }
+
+    .feedback-box { margin-top: 10px; font-size: 0.9rem; padding: 8px 12px; border-radius: 6px; display: none; }
+    .feedback-box.show-correct { display: block; background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .feedback-box.show-wrong { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-title">
+      <h1>BÀI 2: XỬ LÍ THÔNG TIN</h1>
+      <p>Chủ đề 1: Máy tính và cộng đồng | Tin học 6</p>
+    </div>
+  </header>
+
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('tab-khoidong')">🚀 1. Khởi động</button>
+    <button class="nav-btn" onclick="switchTab('tab-kienthuc')">📖 2. Kiến thức cốt lõi</button>
+    <button class="nav-btn" onclick="switchTab('tab-luyentap')">✍️ 3. Luyện tập tương tác (14 Câu)</button>
+    <button class="nav-btn" onclick="switchTab('tab-vandung')">🎯 4. Vận dụng</button>
+  </nav>
+
+  <div class="container">
+
+    <!-- 1. KHỞI ĐỘNG -->
+    <div id="tab-khoidong" class="section active">
+      <div class="card">
+        <h2 class="card-title">⚽ Tình huống khởi động: Cú sút phạt đền</h2>
+        <div class="highlight-box">
+          <p><em>“Khi cầu thủ thực hiện quả phạt đền, mắt anh ấy liên tục quan sát thủ môn và đoán xem góc nào của khung thành là sơ hở nhất. Sải bước, tạo đà, anh ấy đã chiến thắng thủ môn bằng một cú sút rất mạnh vào góc cao khung thành.”</em>[cite: 2]</p>
+        </div>
+        <div class="grid-4" style="margin-top: 14px;">
+          <div class="process-card">
+            <h3>👁️ 1. Thu nhận</h3>
+            <p>Mắt quan sát vị trí thủ môn và khung thành[cite: 2].</p>
+          </div>
+          <div class="process-card">
+            <h3>💾 2. Lưu trữ</h3>
+            <p>Bộ não ghi nhớ kinh nghiệm và thói quen bắt bóng[cite: 2].</p>
+          </div>
+          <div class="process-card">
+            <h3>🧠 3. Xử lí</h3>
+            <p>Phân tích, suy luận và quyết định sút vào góc cao[cite: 2].</p>
+          </div>
+          <div class="process-card">
+            <h3>🦵 4. Truyền đạt</h3>
+            <p>Não điều khiển cơ chân sút bóng chính xác[cite: 2].</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. KIẾN THỨC CỐT LÕI -->
+    <div id="tab-kienthuc" class="section">
+      <!-- 4 Hoạt động ở con người -->
+      <div class="card">
+        <h2 class="card-title">🧠 I. Bốn hoạt động xử lí thông tin của con người</h2>
+        <div class="grid-4">
+          <div class="process-card" style="border-top: 4px solid #3b82f6;">
+            <h3>1. Thu nhận</h3>
+            <p>Nhờ các giác quan (thị giác, thính giác, xúc giác, khứu giác, vị giác) để đón nhận tín hiệu bên ngoài[cite: 2].</p>
+          </div>
+          <div class="process-card" style="border-top: 4px solid #10b981;">
+            <h3>2. Lưu trữ</h3>
+            <p>Bộ não ghi nhớ lại hoặc lưu lại trên các vật mang tin (ghi chép ra sách vở, vẽ hình...)[cite: 2].</p>
+          </div>
+          <div class="process-card" style="border-top: 4px solid #f59e0b;">
+            <h3>3. Xử lí</h3>
+            <p>Liên kết, so sánh, phân tích, suy luận để biến đổi thông tin ban đầu thành thông tin mới[cite: 2].</p>
+          </div>
+          <div class="process-card" style="border-top: 4px solid #ef4444;">
+            <h3>4. Truyền thông tin</h3>
+            <p>Chuyển hoá thành hành vi hoặc chia sẻ, trao đổi với người khác qua lời nói, cử chỉ[cite: 2].</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Khối thành phần của máy tính -->
+      <div class="card">
+        <h2 class="card-title">💻 II. Xử lí thông tin trong máy tính</h2>
+        <div class="grid-4">
+          <div class="process-card" style="border-top: 4px solid #3b82f6;">
+            <h3>Thiết bị vào</h3>
+            <p>Thu nhận thông tin (Bàn phím, chuột, máy quét, micro...)[cite: 2].</p>
+          </div>
+          <div class="process-card" style="border-top: 4px solid #10b981;">
+            <h3>Bộ nhớ</h3>
+            <p>Lưu trữ thông tin (Ổ cứng, thẻ nhớ, đĩa quang, USB...)[cite: 2].</p>
+          </div>
+          <div class="process-card" style="border-top: 4px solid #f59e0b;">
+            <h3>Bộ xử lí (CPU)</h3>
+            <p>Xử lí, tính toán theo các chương trình máy tính[cite: 2].</p>
+          </div>
+          <div class="process-card" style="border-top: 4px solid #ef4444;">
+            <h3>Thiết bị ra</h3>
+            <p>Truyền, chia sẻ dữ liệu (Màn hình, máy in, loa...)[cite: 2].</p>
+          </div>
+        </div>
+        <div class="highlight-box" style="margin-top: 16px;">
+          <p><strong>Ưu thế của máy tính:</strong> Tốc độ xử lý hàng trăm tỉ phép tính/giây, dung lượng lưu trữ khổng lồ, tính toán chuẩn xác và hoạt động bền bỉ liên tục ngày đêm[cite: 2].</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. LUYỆN TẬP TƯƠNG TÁC -->
+    <div id="tab-luyentap" class="section">
+      
+      <!-- Bảng kết quả -->
+      <div id="resultBanner" class="result-banner">
+        <h2>🎉 KẾT QUẢ BÀI LÀM</h2>
+        <div class="result-score"><span id="finalScore">0</span> / 140</div>
+        <p class="result-text" id="feedbackGrade">Hãy xem chi tiết đáp án đúng/sai ở từng câu bên dưới!</p>
+      </div>
+
+      <!-- PHẦN I: 10 CÂU MCQ -->
+      <div class="card">
+        <h2 class="card-title">📝 Phần I: 10 Câu hỏi trắc nghiệm 4 lựa chọn</h2>
+
+        <!-- Câu 1 -->
+        <div class="quiz-card" id="q1">
+          <p class="quiz-question">Câu 1: Quá trình xử lí thông tin của con người và máy tính gồm mấy hoạt động cơ bản?</p>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="selectMCQ(1, 'A', this)">A. 2 hoạt động</button>
+            <button class="quiz-btn" onclick="selectMCQ(1, 'B', this)">B. 3 hoạt động</button>
+            <button class="quiz-btn" onclick="selectMCQ(1, 'C', this)">C. 4 hoạt động</button>
+            <button class="quiz-btn" onclick="selectMCQ(1, 'D', this)">D. 5 hoạt động</button>
+          </div>
+          <div class="feedback-box" id="fb-mcq-1"></div>
+        </div>
+
+        <!-- Câu 2 -->
+        <div class="quiz-card" id="q2">
+          <p class="quiz-question">Câu 2: Các giác quan của con người (mắt, tai, mũi, lưỡi, da) đóng vai trò chính trong hoạt động nào?</p>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="selectMCQ(2, 'A', this)">A. Thu nhận thông tin</button>
+            <button class="quiz-btn" onclick="selectMCQ(2, 'B', this)">B. Lưu trữ thông tin</button>
+            <button class="quiz-btn" onclick="selectMCQ(2, 'C', this)">C. Xử lí thông tin</button>
+            <button class="quiz-btn" onclick="selectMCQ(2, 'D', this)">D. Truyền thông tin</button>
+          </div>
+          <div class="feedback-box" id="fb-mcq-2"></div>
+        </div>
+
+        <!-- Câu 3 -->
+        <div class="quiz-card" id="q3">
+          <p class="quiz-question">Câu 3: Hoạt động "Học sinh chép bài từ trên bảng vào vở" thuộc nhóm hoạt động nào?</p>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="selectMCQ(3, 'A', this)">A. Thu nhận và lưu trữ thông tin</button>
+            <button class="quiz-btn" onclick="selectMCQ(3, 'B', this)">B. Chỉ có xử lí thông tin</button>
+            <button class="quiz-btn" onclick="selectMCQ(3, 'C', this)">C. Chỉ có truyền thông tin</button>
+            <button class="quiz-btn" onclick="selectMCQ(3, 'D', this)">D. Phân tích dữ liệu tự động</button>
+          </div>
+          <div class="feedback-box" id="fb-mcq-3"></div>
+        </div>
+
+        <!-- Câu 4 -->
+        <div class="quiz-card" id="q4">
+          <p class="quiz-question">Câu 4: Quá trình não bộ liên kết các dữ liệu đã có, so sánh, tính toán và suy luận để đưa ra quyết định gọi là gì?</p>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="selectMCQ(4, 'A', this)">A. Thu nhận thông tin</button>
+            <button class="quiz-btn" onclick="selectMCQ(4, 'B', this)">B. Lưu trữ thông tin</button>
+            <button class="quiz-btn" onclick="selectMCQ(4, 'C', this)">C. Xử lí thông tin</button>
+            <button class="quiz-btn" onclick="selectMCQ(4, 'D', this)">D. Truyền thông tin</button>
+          </div>
+          <div class="feedback-box" id="fb-mcq-4"></div>
+        </div>
+
+        <!-- Câu 5 -->
+        <div class="quiz-card" id="q5">
+          <p class="quiz-question">Câu 5: Trong máy tính, thành phần nào đóng vai trò tương tự như bộ não của con người để xử lí dữ liệu?</p>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="selectMCQ(5, 'A', this)">A. Bàn phím</button>
+            <button class="quiz-btn" onclick="selectMCQ(5, 'B', this)">B. Bộ xử lí trung tâm (CPU)</button>
+            <button class="quiz-btn" onclick="selectMCQ(5, 'C', this)">C. Màn hình</button>
+            <button class="quiz-btn" onclick="selectMCQ(5, 'D', this)">D. Ổ đĩa quang</button>
+          </div>
+          <div class="feedback-box" id="fb-mcq-5"></div>
+        </div>
+
+        <!-- Câu 6 -->
+        <div class="quiz-card" id="q6">
+          <p class="quiz-question">Câu 6: Nhóm thiết bị nào sau đây của máy tính đều là các "Thiết bị vào" (Input)?</p>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="selectMCQ(6, 'A', this)">A. Bàn phím, chuột, máy quét (scanner)</button>
+            <button class="quiz-btn" onclick="selectMCQ(6, 'B', this)">B. Màn hình, máy in, loa</button>
+            <button class="quiz-btn" onclick="selectMCQ(6, 'C', this)">C. Ổ cứng, USB, thẻ nhớ</button>
+            <button class="quiz-btn" onclick="selectMCQ(6, 'D', this)">D. CPU, bộ nhớ RAM</button>
+          </div>
+          <div class="feedback-box" id="fb-mcq-6"></div>
+        </div>
+
+        <!-- Câu 7 -->
+        <div class="quiz-card" id="q7">
+          <p class="quiz-question">Câu 7: Thiết bị nào dưới đây thực hiện chức năng "Truyền / Chia sẻ thông tin" (Thiết bị ra)?</p>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="selectMCQ(7, 'A', this)">A. Chuột máy tính</button>
+            <button class="quiz-btn" onclick="selectMCQ(7, 'B', this)">B. Màn hình máy tính và máy in</button>
+            <button class="quiz-btn" onclick="selectMCQ(7, 'C', this)">C. Thẻ nhớ micro SD</button>
+            <button class="quiz-btn" onclick="selectMCQ(7, 'D', this)">D. Bàn phím cơ</button>
+          </div>
+          <div class="feedback-box" id="fb-mcq-7"></div>
+        </div>
+
+        <!-- Câu 8 -->
+        <div class="quiz-card" id="q8">
+          <p class="quiz-question">Câu 8: Hoạt động "Thuyết trình chủ đề bảo vệ môi trường trước lớp" thuộc hoạt động nào trong xử lí thông tin?</p>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="selectMCQ(8, 'A', this)">A. Thu nhận thông tin</button>
+            <button class="quiz-btn" onclick="selectMCQ(8, 'B', this)">B. Truyền thông tin</button>
+            <button class="quiz-btn" onclick="selectMCQ(8, 'C', this)">C. Lưu trữ dữ liệu</button>
+            <button class="quiz-btn" onclick="selectMCQ(8, 'D', this)">D. Xóa dữ liệu</button>
+          </div>
+          <div class="feedback-box" id="fb-mcq-8"></div>
+        </div>
+
+        <!-- Câu 9 -->
+        <div class="quiz-card" id="q9">
+          <p class="quiz-question">Câu 9: Điểm vượt trội nào sau đây KHÔNG PHẢI là ưu thế của máy tính so với con người?</p>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="selectMCQ(9, 'A', this)">A. Tốc độ tính toán hàng trăm tỉ phép tính/giây</button>
+            <button class="quiz-btn" onclick="selectMCQ(9, 'B', this)">B. Làm việc bền bỉ liên tục ngày đêm không mệt mỏi</button>
+            <button class="quiz-btn" onclick="selectMCQ(9, 'C', this)">C. Tự hình thành cảm xúc và suy nghĩ độc lập không cần con người lập trình</button>
+            <button class="quiz-btn" onclick="selectMCQ(9, 'D', this)">D. Khả năng lưu trữ lượng thông tin khổng lồ trong thẻ nhớ nhỏ</button>
+          </div>
+          <div class="feedback-box" id="fb-mcq-9"></div>
+        </div>
+
+        <!-- Câu 10 -->
+        <div class="quiz-card" id="q10">
+          <p class="quiz-question">Câu 10: "Vật mang tin" xuất hiện rõ nét nhất trong hoạt động nào của quá trình xử lí thông tin?</p>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="selectMCQ(10, 'A', this)">A. Chỉ trong hoạt động ra lệnh</button>
+            <button class="quiz-btn" onclick="selectMCQ(10, 'B', this)">B. Lưu trữ thông tin</button>
+            <button class="quiz-btn" onclick="selectMCQ(10, 'C', this)">C. Chỉ trong suy nghĩ tức thời</button>
+            <button class="quiz-btn" onclick="selectMCQ(10, 'D', this)">D. Không xuất hiện trong bất kỳ hoạt động nào</button>
+          </div>
+          <div class="feedback-box" id="fb-mcq-10"></div>
+        </div>
+
+      </div>
+
+      <!-- PHẦN II: 4 CÂU ĐÚNG / SAI -->
+      <div class="card">
+        <h2 class="card-title">⚖️ Phần II: 4 Câu hỏi trắc nghiệm Đúng / Sai</h2>
+
+        <!-- TF 1 -->
+        <div class="quiz-card" id="tf1">
+          <p class="quiz-question">Câu 1: "Bộ nhớ của máy tính (ổ cứng, thẻ nhớ, USB) chính là các vật mang tin."[cite: 2]</p>
+          <div class="tf-options">
+            <button class="tf-btn" onclick="selectTF(1, true, this)">ĐÚNG</button>
+            <button class="tf-btn" onclick="selectTF(1, false, this)">SAI</button>
+          </div>
+          <div class="feedback-box" id="fb-tf-1"></div>
+        </div>
+
+        <!-- TF 2 -->
+        <div class="quiz-card" id="tf2">
+          <p class="quiz-question">Câu 2: "Khi làm một phép tính nhẩm trong đầu, bộ não chỉ thu nhận thông tin chứ không hề xử lí thông tin."[cite: 2]</p>
+          <div class="tf-options">
+            <button class="tf-btn" onclick="selectTF(2, true, this)">ĐÚNG</button>
+            <button class="tf-btn" onclick="selectTF(2, false, this)">SAI</button>
+          </div>
+          <div class="feedback-box" id="fb-tf-2"></div>
+        </div>
+
+        <!-- TF 3 -->
+        <div class="quiz-card" id="tf3">
+          <p class="quiz-question">Câu 3: "Máy tính có đủ bốn khối chức năng tương ứng với 4 hoạt động xử lí thông tin của con người."[cite: 2]</p>
+          <div class="tf-options">
+            <button class="tf-btn" onclick="selectTF(3, true, this)">ĐÚNG</button>
+            <button class="tf-btn" onclick="selectTF(3, false, this)">SAI</button>
+          </div>
+          <div class="feedback-box" id="fb-tf-3"></div>
+        </div>
+
+        <!-- TF 4 -->
+        <div class="quiz-card" id="tf4">
+          <p class="quiz-question">Câu 4: "Thông tin khi được chia sẻ và truyền đạt cho người khác sẽ bị mất đi ở người truyền."[cite: 2]</p>
+          <div class="tf-options">
+            <button class="tf-btn" onclick="selectTF(4, true, this)">ĐÚNG</button>
+            <button class="tf-btn" onclick="selectTF(4, false, this)">SAI</button>
+          </div>
+          <div class="feedback-box" id="fb-tf-4"></div>
+        </div>
+
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="btn-action-container">
+        <button class="btn-submit" onclick="submitAssessment()">🚀 NỘP BÀI & CHẤM ĐIỂM</button>
+        <button class="btn-reset" onclick="resetAssessment()">🔄 LÀM LẠI BÀI THI</button>
+      </div>
+
+    </div>
+
+    <!-- 4. VẬN DỤNG -->
+    <div id="tab-vandung" class="section">
+      <div class="card">
+        <h2 class="card-title">🎯 Nhiệm vụ vận dụng & Liên hệ</h2>
+        <div class="grid-2">
+          <div class="highlight-box">
+            <h3>🎒 1. Lập kế hoạch chuyến đi xa</h3>
+            <p><strong>• Thu nhận:</strong> Tra cứu dự báo thời tiết, bản đồ điểm đến[cite: 2].</p>
+            <p><strong>• Lưu trữ:</strong> Ghi lại danh sách đồ đạc vào sổ tay hoặc điện thoại[cite: 2].</p>
+            <p><strong>• Xử lí:</strong> Tính toán chi phí, thời gian di chuyển phù hợp[cite: 2].</p>
+            <p><strong>• Truyền thông tin:</strong> Gửi lịch trình cho bạn bè/bố mẹ[cite: 2].</p>
+          </div>
+          <div class="highlight-box">
+            <h3>🏥 2. Ứng dụng máy tính trong Y tế</h3>
+            <p>Máy tính hỗ trợ lưu trữ hàng triệu bệnh án điện tử, xử lý ảnh chụp CT/X-quang với độ chính xác cao và truyền dữ liệu hội chẩn từ xa giữa các bác sĩ[cite: 2].</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Audio synthesis without external audio files
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(type) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'success') {
+        osc.frequency.setValueAtTime(440, audioCtx.currentTime); // A4
+        osc.frequency.setValueAtTime(554.37, audioCtx.currentTime + 0.1); // C#5
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.2); // E5
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.5);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      }
+    }
+
+    // Switch Tabs
+    function switchTab(tabId) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+    // Answer Keys
+    const mcqKey = {
+      1: { ans: 'C', expl: 'Gồm 4 hoạt động: Thu nhận, Lưu trữ, Xử lí và Truyền thông tin.' },
+      2: { ans: 'A', expl: 'Các giác quan giúp con người tiếp nhận tín hiệu từ môi trường xung quanh.' },
+      3: { ans: 'A', expl: 'Nhìn bảng (thu nhận) và viết vào vở (lưu trữ trên giấy - vật mang tin).' },
+      4: { ans: 'C', expl: 'Xử lí thông tin là quá trình phân tích, liên kết và biến đổi thông tin ban đầu.' },
+      5: { ans: 'B', expl: 'CPU là bộ não của máy tính, đảm nhiệm xử lí và tính toán.' },
+      6: { ans: 'A', expl: 'Bàn phím, chuột, máy quét đều là các thiết bị nhập dữ liệu vào.' },
+      7: { ans: 'B', expl: 'Màn hình và máy in giúp xuất, truyền tải kết quả ra ngoài.' },
+      8: { ans: 'B', expl: 'Thuyết trình là hành vi chia sẻ và truyền tải thông tin đến người nghe.' },
+      9: { ans: 'C', expl: 'Máy tính chỉ xử lý theo chương trình do con người lập trình, không tự tạo cảm xúc.' },
+      10: { ans: 'B', expl: 'Vật mang tin đóng vai trò là vật thể chứa dữ liệu trong hoạt động lưu trữ.' }
+    };
+
+    const tfKey = {
+      1: { ans: true, expl: 'Chính xác: Bộ nhớ chính là phương tiện vật lý lưu trữ dữ liệu (vật mang tin).' },
+      2: { ans: false, expl: 'Chính xác: Tính nhẩm là một hoạt động xử lí dữ liệu phức tạp của não bộ.' },
+      3: { ans: true, expl: 'Chính xác: Thiết bị vào, bộ nhớ, bộ xử lí, thiết bị ra tương ứng với 4 hoạt động.' },
+      4: { ans: false, expl: 'Chính xác: Thông tin được nhân rộng và lan tỏa khi chia sẻ, không bị mất đi.' }
+    };
+
+    // User selections state
+    let userMCQ = {};
+    let userTF = {};
+    let isSubmitted = false;
+
+    function selectMCQ(qNum, choice, btn) {
+      if (isSubmitted) return;
+      userMCQ[qNum] = choice;
+      const parent = btn.parentElement;
+      parent.querySelectorAll('.quiz-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function selectTF(qNum, choice, btn) {
+      if (isSubmitted) return;
+      userTF[qNum] = choice;
+      const parent = btn.parentElement;
+      parent.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    // Submit & Grade
+    function submitAssessment() {
+      if (isSubmitted) {
+        alert('Bạn đã nộp bài rồi! Bấm "Làm lại bài thi" nếu muốn thử lại.');
+        return;
+      }
+
+      const totalAnswered = Object.keys(userMCQ).length + Object.keys(userTF).length;
+      if (totalAnswered < 14) {
+        const confirmSubmit = confirm(`Bạn mới làm ${totalAnswered}/14 câu. Bạn có muốn nộp bài luôn không?`);
+        if (!confirmSubmit) return;
+      }
+
+      isSubmitted = true;
+      let score = 0;
+
+      // Chấm MCQ
+      for (let i = 1; i <= 10; i++) {
+        const qCard = document.getElementById(`q${i}`);
+        const buttons = qCard.querySelectorAll('.quiz-btn');
+        const fb = document.getElementById(`fb-mcq-${i}`);
+        const userChoice = userMCQ[i];
+        const correctChoice = mcqKey[i].ans;
+
+        buttons.forEach((btn, idx) => {
+          btn.classList.add('disabled');
+          const choiceLetter = ['A', 'B', 'C', 'D'][idx];
+          if (choiceLetter === correctChoice) {
+            btn.classList.add('correct-ans');
+          } else if (choiceLetter === userChoice) {
+            btn.classList.add('wrong-ans');
+          }
+        });
+
+        if (userChoice === correctChoice) {
+          score += 10;
+          fb.className = 'feedback-box show-correct';
+          fb.innerHTML = `✅ <strong>Chính xác!</strong> ${mcqKey[i].expl}`;
+        } else {
+          fb.className = 'feedback-box show-wrong';
+          fb.innerHTML = `❌ <strong>Chưa đúng!</strong> (Đáp án đúng: ${correctChoice}) - ${mcqKey[i].expl}`;
+        }
+      }
+
+      // Chấm True / False
+      for (let i = 1; i <= 4; i++) {
+        const tfCard = document.getElementById(`tf${i}`);
+        const buttons = tfCard.querySelectorAll('.tf-btn');
+        const fb = document.getElementById(`fb-tf-${i}`);
+        const userChoice = userTF[i];
+        const correctChoice = tfKey[i].ans;
+
+        buttons.forEach((btn, idx) => {
+          btn.classList.add('disabled');
+          const btnVal = (idx === 0);
+          if (btnVal === correctChoice) {
+            btn.classList.add('correct-ans');
+          } else if (btnVal === userChoice) {
+            btn.classList.add('wrong-ans');
+          }
+        });
+
+        if (userChoice === correctChoice) {
+          score += 10;
+          fb.className = 'feedback-box show-correct';
+          fb.innerHTML = `✅ <strong>Chính xác!</strong> ${tfKey[i].expl}`;
+        } else {
+          fb.className = 'feedback-box show-wrong';
+          fb.innerHTML = `❌ <strong>Chưa đúng!</strong> ${tfKey[i].expl}`;
+        }
+      }
+
+      // Hiển thị kết quả
+      const banner = document.getElementById('resultBanner');
+      const scoreElem = document.getElementById('finalScore');
+      const gradeElem = document.getElementById('feedbackGrade');
+      scoreElem.innerText = score;
+      
+      if (score >= 120) {
+        gradeElem.innerText = '🌟 Tuyệt vời! Em đã nắm rất vững toàn bộ quy trình Xử lí thông tin!';
+      } else if (score >= 80) {
+        gradeElem.innerText = '👍 Khá tốt! Em hãy đọc lại các phần giải thích để củng cố thêm nhé!';
+      } else {
+        gradeElem.innerText = '📖 Cần cố gắng hơn! Em hãy xem lại phần Kiến thức cốt lõi và làm lại bài thi.';
+      }
+
+      banner.style.display = 'block';
+      banner.scrollIntoView({ behavior: 'smooth' });
+
+      if (score >= 80) {
+        playSound('success');
+      } else {
+        playSound('error');
+      }
+    }
+
+    // Reset Quiz
+    function resetAssessment() {
+      userMCQ = {};
+      userTF = {};
+      isSubmitted = false;
+
+      document.querySelectorAll('.quiz-btn').forEach(btn => {
+        btn.className = 'quiz-btn';
+      });
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        btn.className = 'tf-btn';
+      });
+      document.querySelectorAll('.feedback-box').forEach(fb => {
+        fb.className = 'feedback-box';
+        fb.style.display = 'none';
+      });
+
+      document.getElementById('resultBanner').style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
